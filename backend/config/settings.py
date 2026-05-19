@@ -110,6 +110,10 @@ DATABASES = {
     }
 }
 
+import os
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': [
@@ -120,8 +124,8 @@ SOCIALACCOUNT_PROVIDERS = {
             'access_type': 'online',
         },
         'APP': {
-            'client_id': 'REMOVED_GOOGLE_CLIENT_ID-sod83b00d8lle02ht8rso9hevpe608vr.apps.googleusercontent.com',
-            'secret': 'REMOVED_GOOGLE_CLIENT_SECRET-SyasmI29m6_yQ3cskzQ4VXj17INM',
+            "client_id": os.getenv("GOOGLE_CLIENT_ID"),
+            "secret": os.getenv("GOOGLE_CLIENT_SECRET"),
             'key': '',
         }
     }
