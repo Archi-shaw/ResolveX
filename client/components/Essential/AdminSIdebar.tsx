@@ -10,7 +10,6 @@ import {
   Settings,
   FileText,
   HelpCircle,
-  Building2,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -33,13 +32,11 @@ const mainLinks = [
   { title: "Tickets", url: "/admin/tickets", icon: Ticket },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Invitations", url: "/admin/invite", icon: Mail },
-  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Audit Logs", url: "/admin/logs", icon: ScrollText },
-  { title: "Settings", url: "/admin/org_setting", icon: Settings },
+  { title: "Organisation Settings", url: "/admin/org_setting", icon: Settings },
 ];
 
 const footerLinks = [
-  { title: "Docs", url: "/admin/docs", icon: FileText },
   { title: "Help", url: "/admin/help", icon: HelpCircle },
 ];
 
@@ -92,20 +89,27 @@ export function AdminSidebar() {
       className="border-r border-zinc-900 bg-[#09090b]"
     >
       <SidebarContent className="bg-[#09090b] px-2">
-        <SidebarHeader className="border-b border-zinc-900 px-2 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600/20 text-violet-300">
-              <Building2 className="h-4 w-4" />
-            </div>
+        <SidebarHeader className="border-b border-zinc-900 px-3 py-4">
+  <Link href="/admin" className="flex items-center gap-3">
+    <img
+       src="/assets/logo.png"
+      alt="ResolveX"
+      className="h-10 w-10 rounded-xl object-cover"
+    />
 
-            {!isCollapsed && (
-              <div className="leading-tight">
-                <h2 className="text-sm font-semibold text-white">Acme Corp</h2>
-                <p className="text-[11px] text-zinc-500">Enterprise Plan</p>
-              </div>
-            )}
-          </div>
-        </SidebarHeader>
+    {!isCollapsed && (
+      <div className="flex flex-col leading-none">
+        <span className="text-lg font-semibold tracking-tight text-white">
+          ResolveX
+        </span>
+
+        <span className="text-xs text-zinc-500">
+          Support Platform
+        </span>
+      </div>
+    )}
+  </Link>
+</SidebarHeader>
 
         <SidebarGroup className="py-4">
           <SidebarGroupContent>

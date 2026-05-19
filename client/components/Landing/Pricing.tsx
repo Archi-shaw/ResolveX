@@ -2,6 +2,9 @@
 
 import { CheckCircle2 } from "lucide-react";
 
+type PricingProps = {
+    onLoginClick: () => void;
+};
 const plans = [
   {
     name: "Starter",
@@ -21,7 +24,7 @@ const plans = [
   },
 ];
 
-export default function Pricing() {
+export default function Pricing({ onLoginClick}: PricingProps) {
   return (
     <section id="pricing" className="bg-[#0B090F] py-24">
       <div className="mx-auto max-w-7xl px-6">
@@ -66,6 +69,7 @@ export default function Pricing() {
               </div>
 
               <button
+              onClick={onLoginClick}
                 className={`mt-10 w-full rounded-lg py-3 text-sm font-medium ${
                   plan.popular
                     ? "bg-violet-300 text-black hover:bg-violet-200"
