@@ -15,35 +15,8 @@ import {
 
 export default function AdminPanel() {
   return (
-    <main className="min-h-screen bg-[#050507] text-white">
-      {/* Top Navbar */}
-      <header className="flex h-14 items-center justify-between border-b border-white/10 px-6">
-        <div className="relative w-[360px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-          <input
-            placeholder="Search resources, logs, or tickets..."
-            className="h-9 w-full rounded-full border border-white/10 bg-[#0b0b10] pl-10 pr-4 text-sm text-zinc-300 outline-none placeholder:text-zinc-600"
-          />
-        </div>
-
-        <div className="flex items-center gap-4">
-          <Bell className="h-4 w-4 text-zinc-400" />
-          <span className="text-sm font-semibold tracking-widest text-zinc-300">
-            COM ✦ D
-          </span>
-
-          <div className="flex items-center gap-2">
-            <div className="text-right leading-tight">
-              <p className="text-xs font-semibold">Alex Rivera</p>
-              <p className="text-[10px] text-zinc-500">System Admin</p>
-            </div>
-            <CircleUserRound className="h-8 w-8 text-violet-300" />
-          </div>
-        </div>
-      </header>
-
+    <main className="min-h-screen bg-[#050507] text-white">  
       <section className="px-6 py-6">
-        {/* Title */}
         <div className="mb-6 flex items-start justify-between">
           <div>
             <h1 className="text-4xl font-bold tracking-tight">
@@ -59,15 +32,9 @@ export default function AdminPanel() {
               <Download className="h-4 w-4" />
               Export Report
             </button>
-
-            <button className="flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500">
-              <Plus className="h-4 w-4" />
-              New Ticket
-            </button>
           </div>
         </div>
 
-        {/* Cards */}
         <div className="grid grid-cols-4 gap-4">
           <StatCard
             title="TOTAL USERS"
@@ -99,8 +66,6 @@ export default function AdminPanel() {
             icon={<Mail className="h-5 w-5 text-violet-300" />}
           />
         </div>
-
-        {/* Middle */}
         <div className="mt-4 grid grid-cols-[2fr_1fr] gap-4">
           <section className="rounded-2xl border border-white/10 bg-[#0b0b10] p-6">
             <div className="mb-6 flex items-center justify-between">
@@ -208,10 +173,6 @@ export default function AdminPanel() {
           </section>
         </div>
       </section>
-
-      <button className="fixed bottom-10 right-8 flex h-12 w-12 items-center justify-center rounded-full bg-violet-400 text-white shadow-lg shadow-violet-500/30">
-        <Plus className="h-5 w-5" />
-      </button>
     </main>
   );
 }
@@ -330,4 +291,4 @@ function AuditRow({
       <td className="text-zinc-500">Oct 24, 14:22:10</td>
     </tr>
   );
-}
+}  

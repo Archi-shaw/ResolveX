@@ -1,49 +1,83 @@
 "use client";
 
 import {
-  Bell,
-  CircleUserRound,
-  Search,
   AlertTriangle,
   Users,
   FolderKanban,
   Gauge,
-  UserPlus,
-  Ticket,
-  BarChart3,
 } from "lucide-react";
+
+
+const stats = [
+  {
+    title: "Unassigned Tickets",
+    value: "14",
+    subtitle: "+3 from last hour",
+    status: "Critical",
+    danger: true,
+    icon: AlertTriangle,
+  },
+  {
+    title: "Team Workload",
+    value: "82%",
+    subtitle: "18 / 22 Active",
+    status: "Real-time",
+    progress: 82,
+    icon: Users,
+  },
+  {
+    title: "In Progress",
+    value: "47",
+    subtitle: "Normal Load",
+    status: "",
+    icon: FolderKanban,
+  },
+  {
+    title: "Resolution Rate",
+    value: "94%",
+    subtitle: "+ 4% today",
+    status: "Avg. 14m",
+    icon: Gauge,
+  },
+];
+
+const chartData = [
+  { day: "MON", value: 42 },
+  { day: "TUE", value: 31 },
+  { day: "WED", value: 64 },
+  { day: "THU", value: 55 },
+  { day: "FRI", value: 72 },
+  { day: "SAT", value: 28 },
+  { day: "SUN", value: 39 },
+];
+
+const activities = [
+  {
+    title: "New Critical Ticket",
+    desc: "System failure reported in Zone-4 cluster. Immediate attention required.",
+    badge: "High Priority",
+    time: "2 mins ago",
+    variant: "purple",
+  },
+  {
+    title: "Ticket Re-assigned",
+    desc: "#RX-4092 moved from Elena R. to Marcus C. (Load Balancing)",
+    time: "14 mins ago",
+    variant: "default",
+  },
+  {
+    title: "SLA Warning",
+    desc: "Ticket #RX-3882 approaching 24-hour resolution window.",
+    badge: "Warning",
+    time: "45 mins ago",
+    variant: "yellow",
+  },
+];
+
 
 export default function ManagerDashboardPage() {
   return (
     <main className="min-h-screen bg-[#050507] text-white">
-      {/* Navbar */}
-      <header className="flex h-14 items-center justify-between border-b border-white/10 px-6">
-        <div className="flex items-center gap-5">
-          <h1 className="text-2xl font-bold">ResolveX Pro</h1>
-
-          <div className="relative w-[240px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-
-            <input
-              placeholder="Search systems..."
-              className="h-10 w-full rounded-xl border border-white/10 bg-[#0b0b10] pl-10 pr-4 text-sm outline-none placeholder:text-zinc-600"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-5">
-          <Bell className="h-4 w-4 text-zinc-400" />
-
-          <span className="text-xl tracking-[0.3em] text-zinc-300">
-            COM ✦ D
-          </span>
-
-          <span className="text-sm text-zinc-400">Support</span>
-
-          <CircleUserRound className="h-8 w-8 text-violet-300" />
-        </div>
-      </header>
-
       <section className="p-6">
         {/* Header */}
         <div className="mb-6 flex items-start justify-between">
@@ -52,71 +86,31 @@ export default function ManagerDashboardPage() {
               Operational Overview
             </p>
 
-            <h1 className="mt-2 text-6xl font-bold leading-none">
-              Manager
-              <br />
-              Dashboard
+            <h1 className="mt-2 text-5xl font-bold leading-none">
+              Manager Dashboard
             </h1>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <button className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#121218] px-5 py-3 text-sm text-zinc-300 hover:bg-white/5">
-              <Ticket className="h-4 w-4" />
-              Assign Tickets
-            </button>
-
-            <button className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#121218] px-5 py-3 text-sm text-zinc-300 hover:bg-white/5">
-              <UserPlus className="h-4 w-4" />
-              Invite Agents
-            </button>
-
-            <button className="flex items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/10 px-5 py-3 text-sm text-violet-300 hover:bg-violet-500/20">
-              <BarChart3 className="h-4 w-4" />
-              View Analytics
-            </button>
           </div>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-4">
-          <ManagerStatCard
-            icon={<AlertTriangle className="h-5 w-5 text-red-300" />}
-            title="Unassigned Tickets"
-            value="14"
-            subtitle="+3 from last hour"
-            status="Critical"
-            danger
-          />
-
-          <ManagerStatCard
-            icon={<Users className="h-5 w-5 text-violet-300" />}
-            title="Team Workload"
-            value="82%"
-            subtitle="18 / 22 Active"
-            status="Real-time"
-            progress
-          />
-
-          <ManagerStatCard
-            icon={<FolderKanban className="h-5 w-5 text-yellow-300" />}
-            title="In Progress"
-            value="47"
-            subtitle="Normal Load"
-            status=""
-          />
-
-          <ManagerStatCard
-            icon={<Gauge className="h-5 w-5 text-violet-300" />}
-            title="Resolution Rate"
-            value="94%"
-            subtitle="+ 4% today"
-            status="Avg. 14m"
-          />
+          {stats.map((stat) => (
+            <ManagerStatCard
+              key={stat.title}
+              title={stat.title}
+              value={stat.value}
+              subtitle={stat.subtitle}
+              status={stat.status}
+              danger={stat.danger}
+              progress={stat.progress}
+              icon={stat.icon}
+            />
+          ))}
         </div>
 
-        {/* Content */}
+        {/* Main Content */}
         <div className="mt-5 grid grid-cols-[2fr_1fr] gap-5">
-          {/* Left */}
+          {/* Chart */}
           <section className="rounded-3xl border border-white/10 bg-[#0b0b10] p-6">
             <div className="flex items-start justify-between">
               <div>
@@ -140,29 +134,27 @@ export default function ManagerDashboardPage() {
               </div>
             </div>
 
-            {/* Fake Graph */}
+            {/* Dynamic Chart */}
             <div className="mt-20 flex h-[280px] items-end justify-between px-5">
-              {[42, 31, 64, 55, 72, 28, 39].map((item, index) => (
+              {chartData.map((item) => (
                 <div
-                  key={index}
+                  key={item.day}
                   className="flex flex-col items-center gap-4"
                 >
                   <div
                     style={{
-                      height: `${item * 2}px`,
+                      height: `${item.value * 2}px`,
                     }}
-                    className="w-10 rounded-t-xl bg-violet-400/60"
+                    className="w-10 rounded-t-xl bg-violet-400/60 transition-all duration-300"
                   />
 
                   <div className="text-center">
-                    <p className="text-lg font-semibold">{item}</p>
+                    <p className="text-lg font-semibold">
+                      {item.value}
+                    </p>
 
                     <span className="text-xs text-zinc-600">
-                      {
-                        ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"][
-                          index
-                        ]
-                      }
+                      {item.day}
                     </span>
                   </div>
                 </div>
@@ -170,92 +162,54 @@ export default function ManagerDashboardPage() {
             </div>
           </section>
 
-          {/* Right */}
+          {/* Activity Feed */}
           <section className="rounded-3xl border border-white/10 bg-[#0b0b10] p-6">
-            <h2 className="text-4xl font-bold">Recent Activity</h2>
+            <h2 className="text-4xl font-bold">
+              Recent Activity
+            </h2>
 
             <div className="mt-10 space-y-10">
-              <ActivityItem
-                title="New Critical Ticket"
-                desc="System failure reported in Zone-4 cluster. Immediate attention required."
-                badge="High Priority"
-                time="2 mins ago"
-                purple
-              />
-
-              <ActivityItem
-                title="Ticket Re-assigned"
-                desc="#RX-4092 moved from Elena R. to Marcus C. (Load Balancing)"
-                time="14 mins ago"
-              />
-
-              <ActivityItem
-                title="SLA Warning"
-                desc="Ticket #RX-3882 approaching 24-hour resolution window."
-                badge="Warning"
-                time="45 mins ago"
-                yellow
-              />
+              {activities.map((activity, index) => (
+                <ActivityItem
+                  key={index}
+                  title={activity.title}
+                  desc={activity.desc}
+                  badge={activity.badge}
+                  time={activity.time}
+                  variant={activity.variant}
+                />
+              ))}
             </div>
           </section>
         </div>
-
-        {/* Team Members */}
-        <section className="mt-6">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-4xl font-bold">
-              Active Team Members
-            </h2>
-
-            <button className="text-sm text-violet-300">
-              View All
-            </button>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4">
-            <MemberCard
-              name="Marcus Chen"
-              role="Senior Support Agent"
-              tickets="24 Tickets"
-            />
-
-            <MemberCard
-              name="Elena Rivera"
-              role="Infrastructure Team"
-              tickets="18 Tickets"
-            />
-
-            <MemberCard
-              name="Sarah Kim"
-              role="Backend Operations"
-              tickets="12 Tickets"
-            />
-          </div>
-        </section>
       </section>
     </main>
   );
 }
 
-/* ---------------- Components ---------------- */
+/* ---------------------------------------------
+ STAT CARD
+--------------------------------------------- */
+
+type ManagerStatCardProps = {
+  title: string;
+  value: string;
+  subtitle: string;
+  status: string;
+  icon: any;
+  danger?: boolean;
+  progress?: number;
+};
 
 function ManagerStatCard({
-  icon,
+  icon: Icon,
   title,
   value,
   subtitle,
   status,
   danger,
   progress,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  value: string;
-  subtitle: string;
-  status: string;
-  danger?: boolean;
-  progress?: boolean;
-}) {
+}: ManagerStatCardProps) {
   return (
     <div
       className={`rounded-2xl border bg-[#0b0b10] p-5 ${
@@ -264,7 +218,11 @@ function ManagerStatCard({
     >
       <div className="mb-5 flex items-center justify-between">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.04]">
-          {icon}
+          <Icon
+            className={`h-5 w-5 ${
+              danger ? "text-red-300" : "text-violet-300"
+            }`}
+          />
         </div>
 
         <span
@@ -288,33 +246,44 @@ function ManagerStatCard({
 
       {progress && (
         <div className="mt-5 h-2 rounded-full bg-white/10">
-          <div className="h-full w-[82%] rounded-full bg-violet-400" />
+          <div
+            style={{
+              width: `${progress}%`,
+            }}
+            className="h-full rounded-full bg-violet-400"
+          />
         </div>
       )}
     </div>
   );
 }
 
+/* ---------------------------------------------
+ ACTIVITY ITEM
+--------------------------------------------- */
+
+type ActivityItemProps = {
+  title: string;
+  desc: string;
+  badge?: string;
+  time: string;
+  variant?: "purple" | "yellow" | "default";
+};
+
 function ActivityItem({
   title,
   desc,
   badge,
   time,
-  purple,
-  yellow,
-}: {
-  title: string;
-  desc: string;
-  badge?: string;
-  time: string;
-  purple?: boolean;
-  yellow?: boolean;
-}) {
+  variant = "default",
+}: ActivityItemProps) {
   return (
     <div className="relative pl-8">
       <div
         className={`absolute left-0 top-2 h-3 w-3 rounded-full ${
-          yellow ? "bg-yellow-300" : "bg-violet-300"
+          variant === "yellow"
+            ? "bg-yellow-300"
+            : "bg-violet-300"
         }`}
       />
 
@@ -330,7 +299,7 @@ function ActivityItem({
         {badge && (
           <span
             className={`rounded-full px-3 py-1 text-xs ${
-              yellow
+              variant === "yellow"
                 ? "bg-yellow-500/10 text-yellow-300"
                 : "bg-red-500/10 text-red-300"
             }`}
@@ -340,34 +309,6 @@ function ActivityItem({
         )}
 
         <span className="text-xs text-zinc-600">{time}</span>
-      </div>
-    </div>
-  );
-}
-
-function MemberCard({
-  name,
-  role,
-  tickets,
-}: {
-  name: string;
-  role: string;
-  tickets: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-[#0b0b10] p-5">
-      <div className="flex items-center gap-4">
-        <div className="h-14 w-14 rounded-full bg-violet-500/20" />
-
-        <div>
-          <h3 className="text-xl font-semibold">{name}</h3>
-
-          <p className="text-sm text-zinc-500">{role}</p>
-        </div>
-      </div>
-
-      <div className="mt-5 rounded-xl bg-white/[0.03] p-3 text-sm text-zinc-300">
-        {tickets}
       </div>
     </div>
   );
