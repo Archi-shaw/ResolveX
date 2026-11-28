@@ -1,8 +1,5 @@
-import ManagerDashboardPage from '@/components/Manager/Dashboard/ManagerPanel'
-import React from 'react'
+import { Dashboard } from "@/components/app/pages/Dashboard";
 
-export default function PanelAdmin()  {
-  return (
-    <ManagerDashboardPage />
-  )
+export default function Page() {
+  return <Dashboard base="/manager" ticketsHref="/manager/tickets" />;
 }

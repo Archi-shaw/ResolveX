@@ -63,3 +63,12 @@ class ResetPasswordSchema(Schema):
 class GoogleAuthSchema(Schema):
     credential: str
     org_slug: str | None = None
+
+class ChangePasswordSchema(Schema):
+    current_password: str
+    new_password: str
+
+
+class ProfileUpdateSchema(Schema):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None

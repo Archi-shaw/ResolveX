@@ -206,3 +206,9 @@ next-env.d.ts
 
 # End of https://www.toptal.com/developers/gitignore/api/django,nextjs.env
 backend/.env
+
+
+# ResolveX: the Python "lib/" rule above must not hide the Next.js client/lib folder
+!client/lib/
+backend/staticfiles/
+backend/media/

@@ -1,8 +1,5 @@
-import UserDashboardPage from '@/components/User/Dashboard/UserPanel'
-import React from 'react'
+import { Dashboard } from "@/components/app/pages/Dashboard";
 
-export default function PanelAdmin()  {
-  return (
-    <UserDashboardPage />
-  )
+export default function Page() {
+  return <Dashboard base="/user" ticketsHref="/user/tickets" createHref="/user/raisetickets" />;
 }

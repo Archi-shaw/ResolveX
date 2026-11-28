@@ -1,8 +1,5 @@
-import AgentDashboardPage from '@/components/Agent/Dashboard/AgentPanel'
-import React from 'react'
+import { Dashboard } from "@/components/app/pages/Dashboard";
 
-export default function PanelAdmin()  {
-  return (
-    <AgentDashboardPage />
-  )
+export default function Page() {
+  return <Dashboard base="/agent" ticketsHref="/agent/tasks" />;
 }

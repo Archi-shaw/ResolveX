@@ -6,19 +6,19 @@ import { Plus, X } from "lucide-react";
 const faqs = [
   {
     q: "How does multi-tenancy work?",
-    a: "Each organization gets isolated data, users, roles, workflows, and analytics inside a secure shared platform.",
+    a: "Each organisation's tickets, members, invitations, notifications, audit logs and analytics are scoped on the server. A member of one organisation cannot read another's data by changing IDs or parameters.",
   },
   {
-    q: "Is my data encrypted at rest?",
-    a: "Yes, every tenant environment uses AES-256 encryption at rest and TLS 1.3 in transit.",
+    q: "Who can see internal notes?",
+    a: "Agents, managers and admins. Requesters with the User role only see public replies.",
   },
   {
-    q: "Can I migrate from Jira or Zendesk?",
-    a: "Yes, ResolveX supports structured imports for tickets, users, roles, and workflow mappings.",
+    q: "How do people join my organisation?",
+    a: "Admins (and managers, for agent and user roles) send email invitations. You can also let requesters self-register with your workspace URL, or turn that off.",
   },
   {
-    q: "What is your uptime SLA?",
-    a: "Enterprise plans include dedicated infrastructure with a 99.9% uptime SLA.",
+    q: "Can I belong to more than one organisation?",
+    a: "Yes. Accept an invitation with your existing account and switch organisations from the sidebar.",
   },
 ];
 
@@ -26,7 +26,7 @@ export default function FAQ() {
   const [open, setOpen] = useState(1);
 
   return (
-    <section className="bg-[#0B090F] py-24">
+    <section id="faq" className="bg-[#0B090F] py-24">
       <div className="mx-auto max-w-3xl px-6">
         <h2 className="mb-10 text-center text-3xl font-semibold">
           Frequently Asked Questions

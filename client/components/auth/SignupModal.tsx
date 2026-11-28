@@ -1,256 +1,156 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { api, errorMessage } from "@/lib/api";
+import { homeFor } from "@/lib/roles";
+import type { AuthResponse } from "@/lib/types";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { Btn, Field, FormError, TextInput } from "@/components/app/ui";
+import { cn } from "@/lib/utils";
 
-type SignupModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-};
+type SignupModalProps = { isOpen: boolean; onClose: () => void };
+
+const slugify = (value: string) =>
+  value.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export default function SignupModal({ isOpen, onClose }: SignupModalProps) {
-  const [mode, setMode] = useState<"create-org" | "join-org">("create-org");
   const router = useRouter();
-const [loading, setLoading] = useState(false);
-const [error, setError] = useState("");
+  const { setSession } = useAuth();
+  const [mode, setMode] = useState<"create-org" | "join-org">("create-org");
   const [orgName, setOrgName] = useState("");
   const [orgSlug, setOrgSlug] = useState("");
-  const [teamSize, setTeamSize] = useState<number | "">("");
-
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [teamSize, setTeamSize] = useState("");
   const [fullName, setFullName] = useState("");
-  const [personalEmail, setPersonalEmail] = useState("");
+  const [email, setEmail] = useState("");
   const [orgEmail, setOrgEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const generateSlug = (value: string) => {
-    setOrgName(value);
-    setOrgSlug(
-      value
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "")
-    );
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (mode === "create-org" && !orgName.trim()) e.orgName = "Organisation name is required";
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(orgSlug)) e.orgSlug = "Lowercase letters, numbers and hyphens only";
+    if (!fullName.trim()) e.fullName = "Your name is required";
+    if (!EMAIL.test(email.trim())) e.email = "Enter a valid email";
+    if (mode === "create-org" && orgEmail && !EMAIL.test(orgEmail.trim())) e.orgEmail = "Enter a valid email";
+    if (password.length < 8) e.password = "At least 8 characters";
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
-const redirectByRole = (role?: string) => {
-  if (role === "ADMIN") {
-    router.push("/admin");
-  } else if (role === "MANAGER") {
-    router.push("/manager");
-  } else if (role === "AGENT") {
-    router.push("/agent");
-  } else {
-    router.push("/user");
-  }
-};
-
-const handleSubmit = async () => {
-  setError("");
-
-  try {
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+    if (!validate()) return;
     setLoading(true);
-
-    const url =
-      mode === "create-org"
-        ? "http://localhost:8000/api/v1/auth/create-org/"
-        : "http://localhost:8000/api/v1/auth/register-user/";
-
-    const body =
-      mode === "create-org"
-        ? {
-            org_name: orgName,
-            full_name: fullName,
-            org_email: orgEmail,
-            personal_email: personalEmail,
-            password,
-            org_slug: orgSlug,
-            team_size: teamSize === "" ? null : Number(teamSize),
-          }
-        : {
-            full_name: fullName,
-            email: personalEmail,
-            password,
-            org_slug: orgSlug,
-          };
-
-    const res = await fetch(url, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      setError(data.detail || "Something went wrong");
-      return;
+    try {
+      const data =
+        mode === "create-org"
+          ? await api<AuthResponse>("/api/v1/auth/create-org/", {
+              method: "POST",
+              retry: false,
+              body: {
+                org_name: orgName.trim(),
+                org_slug: orgSlug,
+                org_email: orgEmail.trim() || email.trim(),
+                team_size: teamSize ? Number(teamSize) : null,
+                full_name: fullName.trim(),
+                personal_email: email.trim(),
+                password,
+              },
+            })
+          : await api<AuthResponse>("/api/v1/auth/register-user/", {
+              method: "POST",
+              retry: false,
+              body: { full_name: fullName.trim(), email: email.trim(), password, org_slug: orgSlug },
+            });
+      setSession(data.me);
+      onClose();
+      router.push(homeFor(data.me.role));
+    } catch (err) {
+      setFormError(errorMessage(err));
+    } finally {
+      setLoading(false);
     }
-
-    localStorage.setItem("access_token", data.res.access);
-    localStorage.setItem("refresh_token", data.res.refresh);
-    localStorage.setItem("role", data.res.role);
-    localStorage.setItem("org_slug", data.res.org_slug);
-    localStorage.setItem("email", data.res.email);
-
-    onClose();
-    redirectByRole(data.res.role);
-  } catch {
-    setError("Backend server is not reachable");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+          <motion.div className="absolute inset-0 bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
-            className="absolute inset-0 bg-black/70 backdrop-blur-md"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.25 }}
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-black/80 p-8 backdrop-blur-xl"
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+            className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950 p-7 shadow-2xl"
           >
-            <h1 className="text-xl font-semibold text-center mb-1 text-white">
-              Signup
-            </h1>
+            <button onClick={onClose} className="absolute right-3 top-3 rounded p-1 text-zinc-500 hover:text-zinc-200" aria-label="Close">
+              <X className="h-4 w-4" />
+            </button>
+            <h2 id="signup-title" className="text-lg font-semibold text-zinc-50">Create your account</h2>
 
-            <p className="text-sm text-gray-500 text-center mb-6">
-              Create a new organisation or join an existing one
+            <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-zinc-800 p-1 text-sm" role="tablist">
+              {(["create-org", "join-org"] as const).map((m) => (
+                <button
+                  key={m}
+                  role="tab"
+                  aria-selected={mode === m}
+                  onClick={() => { setMode(m); setErrors({}); setFormError(null); }}
+                  className={cn("rounded-md py-1.5", mode === m ? "bg-zinc-800 text-zinc-50" : "text-zinc-400 hover:text-zinc-200")}
+                >
+                  {m === "create-org" ? "New organisation" : "Join as requester"}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-zinc-500">
+              {mode === "create-org"
+                ? "You'll be the admin of a new, isolated workspace."
+                : "Raise tickets with an organisation that allows self-registration. Staff accounts are invite-only."}
             </p>
 
-            <div className="flex gap-3 mb-6">
-              <button
-                onClick={() => setMode("create-org")}
-                className={`flex-1 py-3 rounded-lg ${
-                  mode === "create-org"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white/5 text-gray-400"
-                }`}
-              >
-                Create Organisation
-              </button>
-
-              <button
-                onClick={() => setMode("join-org")}
-                className={`flex-1 py-3 rounded-lg ${
-                  mode === "join-org"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white/5 text-gray-400"
-                }`}
-              >
-                Join Organisation
-              </button>
-            </div>
-             {error && (
-  <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-    {error}
-  </div>
-)}
-            {mode === "create-org" && (
-              <>
-                <label className="text-xs text-gray-400">Organisation Name</label>
-                <input
-                  value={orgName}
-                  onChange={(e) => generateSlug(e.target.value)}
-                  placeholder="Enter company name"
-                  className="w-full mt-2 mb-4 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-                />
-
-                <label className="text-xs text-gray-400">Organisation Email</label>
-                <input
-                  value={orgEmail}
-                  onChange={(e) => setOrgEmail(e.target.value)}
-                  type="email"
-                  placeholder="company@example.com"
-                  className="w-full mt-2 mb-4 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-                />
-
-                <label className="text-xs text-gray-400">Team Size</label>
-                <input
-                  value={teamSize}
-                  onChange={(e) =>
-                    setTeamSize(e.target.value === "" ? "" : Number(e.target.value))
-                  }
-                  type="number"
-                  placeholder="10"
-                  className="w-full mt-2 mb-4 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-                />
-              </>
-            )}
-
-            <label className="text-xs text-gray-400">Organisation Slug</label>
-            <div className="flex items-center mt-2 mb-4">
-              <span className="text-gray-500 text-sm">resolvex.com/</span>
-              <input
-                value={orgSlug}
-                onChange={(e) => setOrgSlug(e.target.value)}
-                placeholder="acme-inc"
-                className="flex-1 ml-2 px-3 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-              />
-            </div>
-
-            <label className="text-xs text-gray-400">Full Name</label>
-            <input
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="John Doe"
-              className="w-full mt-2 mb-4 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-            />
-
-            <label className="text-xs text-gray-400">Email</label>
-            <input
-              value={personalEmail}
-              onChange={(e) => setPersonalEmail(e.target.value)}
-              type="email"
-              placeholder="you@example.com"
-              className="w-full mt-2 mb-4 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-            />
-
-            <label className="text-xs text-gray-400">Password</label>
-            <input
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type="password"
-              placeholder="••••••••"
-              className="w-full mt-2 mb-6 px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white"
-            />
-
-            <div className="flex gap-3">
-              <button
-  onClick={handleSubmit}
-  disabled={loading}
-  className="flex-1 py-3 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-400 font-medium text-white disabled:opacity-50"
->
-  {loading
-    ? "Please wait..."
-    : mode === "create-org"
-    ? "Create Organisation"
-    : "Join Organisation"}
-</button>
-
-              <button
-                onClick={onClose}
-                className="px-6 py-3 rounded-lg border border-white/10 text-gray-300"
-              >
-                Cancel
-              </button>
-            </div>
+            <form onSubmit={submit} className="mt-4 space-y-3.5" noValidate>
+              <FormError message={formError} />
+              {mode === "create-org" && (
+                <>
+                  <Field label="Organisation name" htmlFor="org-name" error={errors.orgName}>
+                    <TextInput id="org-name" value={orgName} onChange={(e) => { setOrgName(e.target.value); if (!slugEdited) setOrgSlug(slugify(e.target.value)); }} autoFocus />
+                  </Field>
+                  <div className="grid grid-cols-[1fr_7rem] gap-3">
+                    <Field label="Work email (optional)" htmlFor="org-email" error={errors.orgEmail}>
+                      <TextInput id="org-email" type="email" value={orgEmail} onChange={(e) => setOrgEmail(e.target.value)} placeholder="support@company.com" />
+                    </Field>
+                    <Field label="Team size" htmlFor="team-size">
+                      <TextInput id="team-size" type="number" min={1} value={teamSize} onChange={(e) => setTeamSize(e.target.value)} />
+                    </Field>
+                  </div>
+                </>
+              )}
+              <Field label="Workspace URL" htmlFor="org-slug" error={errors.orgSlug} hint={mode === "create-org" ? "Shared with people who join your organisation." : "Ask the organisation for its workspace URL."}>
+                <TextInput id="org-slug" value={orgSlug} onChange={(e) => { setOrgSlug(slugify(e.target.value)); setSlugEdited(true); }} placeholder="acme-support" />
+              </Field>
+              <Field label="Full name" htmlFor="full-name" error={errors.fullName}>
+                <TextInput id="full-name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              </Field>
+              <Field label="Email" htmlFor="signup-email" error={errors.email}>
+                <TextInput id="signup-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </Field>
+              <Field label="Password" htmlFor="signup-password" error={errors.password} hint="At least 8 characters; avoid common or numeric-only passwords.">
+                <TextInput id="signup-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              </Field>
+              <Btn type="submit" loading={loading} className="w-full">
+                {mode === "create-org" ? "Create organisation" : "Create account"}
+              </Btn>
+            </form>
           </motion.div>
         </div>
       )}

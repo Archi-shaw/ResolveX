@@ -14,29 +14,29 @@ import {
 const features = [
   {
     icon: Workflow,
-    title: "Workflow Engine",
-    desc: "Design complex, multi-stage automation flows with visual builders, support queues, and SLA-based branching.",
+    title: "Guarded ticket workflow",
+    desc: "Every ticket follows Open → Assigned → In progress → Resolved → Closed. The server rejects invalid transitions and records who moved what, when.",
     large: true,
   },
   {
     icon: Lock,
-    title: "RBAC",
-    desc: "Granular permission controls at the organization, team, and individual level. Zero trust by design.",
+    title: "Role-based access",
+    desc: "Admin, Manager, Agent and User roles with a central permission matrix enforced by the API, not just the UI.",
   },
   {
     icon: RefreshCcw,
-    title: "Real-time",
-    desc: "Experience live status updates, delivery alerts, and notifications instantly.",
+    title: "Notifications",
+    desc: "In-app alerts for assignments, replies, status changes and resolutions, with unread counts.",
   },
   {
     icon: Building2,
-    title: "Multi-tenant",
-    desc: "Isolate data and environments for each client with scalable architecture.",
+    title: "Multi-tenant by design",
+    desc: "Every query is scoped to the caller's organisation. Cross-tenant access returns 404, and it's covered by automated tests.",
   },
   {
     icon: Bot,
-    title: "AI Automation",
-    desc: "Self-healing workflows and intelligent ticket routing powered by AI.",
+    title: "Audit & analytics",
+    desc: "Append-only audit trail plus live metrics: volume trends, resolution time and agent performance.",
   },
 ];
 
@@ -46,10 +46,10 @@ export default function Features() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-14 text-center">
           <h2 className="text-3xl font-semibold md:text-4xl">
-            Engineered for Scale
+            Built for accountable support teams
           </h2>
           <p className="mt-4 text-sm text-zinc-400">
-            Precision tools for high-velocity engineering and support teams.
+            Everything an organisation needs to take an issue from report to resolution.
           </p>
         </div>
 

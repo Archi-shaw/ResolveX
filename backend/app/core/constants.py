@@ -1,0 +1,27 @@
+ROLE_ADMIN = "ADMIN"
+ROLE_MANAGER = "MANAGER"
+ROLE_AGENT = "AGENT"
+ROLE_USER = "USER"
+
+ROLES = [ROLE_ADMIN, ROLE_MANAGER, ROLE_AGENT, ROLE_USER]
+
+ROLE_LEVELS = {
+    ROLE_ADMIN: 4,
+    ROLE_MANAGER: 3,
+    ROLE_AGENT: 2,
+    ROLE_USER: 1,
+}
+
+ROLE_NAMES = {
+    ROLE_ADMIN: "Admin",
+    ROLE_MANAGER: "Manager",
+    ROLE_AGENT: "Agent",
+    ROLE_USER: "User",
+}
+
+# Roles a ticket may be assigned to.
+ASSIGNABLE_ROLES = [ROLE_ADMIN, ROLE_MANAGER, ROLE_AGENT]
+
+ACCESS_COOKIE = "access_token"
+REFRESH_COOKIE = "refresh_token"
+ORG_HEADER = "X-Organisation"

@@ -206,3 +206,5 @@ yarn-error.log*
 next-env.d.ts
 
 # End of https://www.toptal.com/developers/gitignore/api/django,nextjs
+# ResolveX
+staticfiles/
